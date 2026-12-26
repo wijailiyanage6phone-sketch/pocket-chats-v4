@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Pocket Chats V4</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2d;--panel2:#19263a;--text:#edf3fb;--muted:#9aabc1;--accent:#438cf5;--line:#26364d;--mine:#2879df;--theirs:#223148;--good:#72d6a0;--warn:#f5c66b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;height:100dvh}
+.app{height:100dvh;max-width:620px;margin:auto;background:var(--panel);display:flex;flex-direction:column;overflow:hidden;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.top{padding:17px 17px 12px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;justify-content:space-between}.brand h1{font-size:22px;margin:0}.brand small{color:var(--muted)}
+.tabs{display:flex;gap:7px;margin-top:13px}.tab{border:0;background:var(--panel2);color:var(--muted);padding:8px 13px;border-radius:20px;font-weight:650;cursor:pointer}.tab.active{background:var(--accent);color:white}
+.search{margin-top:11px;width:100%;padding:11px 13px;border-radius:13px;border:1px solid var(--line);background:#0c1626;color:var(--text);font-size:15px;outline:none}
+.list{overflow:auto;flex:1}.section{padding:13px 17px 5px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.contact{width:100%;display:flex;align-items:center;gap:12px;padding:12px 16px;background:transparent;border:0;color:inherit;text-align:left;border-bottom:1px solid rgba(38,54,77,.65);cursor:pointer}
+.avatar{width:47px;height:47px;border-radius:50%;display:grid;place-items:center;background:#293c57;font-size:23px;flex:none}.info{min-width:0;flex:1}.name{font-weight:700;display:flex;align-items:center;gap:8px}.preview{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.meta-col{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}.time{font-size:11px;color:var(--muted)}.badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.chat{display:none;flex:1;min-height:0;flex-direction:column}.chathead{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line)}
+.back{border:0;background:transparent;color:var(--text);font-size:26px;padding:2px 7px;cursor:pointer}.chatwho{flex:1}.chatwho strong{display:block}.status{font-size:12px;color:var(--muted)}
+.mood{font-size:11px;color:var(--warn);padding:5px 10px;border-radius:20px;background:#352d1c}
+.messages{flex:1;overflow:auto;padding:16px 12px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(#0d1727,#101b2c)}
+.day{text-align:center;color:var(--muted);font-size:11px;margin:4px 0 8px}.bubble{max-width:84%;padding:10px 12px;border-radius:16px;font-size:14px;line-height:1.42;overflow-wrap:anywhere}.bubble.them{align-self:flex-start;background:var(--theirs);border-bottom-left-radius:5px}.bubble.me{align-self:flex-end;background:var(--mine);border-bottom-right-radius:5px}.meta{display:block;font-size:10px;opacity:.72;margin-top:4px;text-align:right}
+.typing{align-self:flex-start;color:var(--muted);font-size:12px;padding:4px 10px;display:none}
+.composer{display:flex;gap:8px;padding:10px;background:var(--panel);border-top:1px solid var(--line);padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.composer input{flex:1;min-width:0;border:1px solid var(--line);border-radius:22px;padding:12px 14px;background:#0b1626;color:var(--text);font-size:15px;outline:none}.send{border:0;border-radius:50%;width:45px;height:45px;background:var(--accent);color:white;font-size:19px;font-weight:bold;cursor:pointer}
+.notice{margin:10px 12px 0;padding:10px 12px;border-radius:12px;background:#3a2d17;color:#ffe0a0;font-size:12px;display:none}
+.toast{margin:0 16px 10px;padding:10px 12px;border-radius:12px;background:#172a44;border:1px solid var(--line);color:var(--text);font-size:12px;display:none}
+.confirm-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.empty{padding:30px 18px;text-align:center;color:var(--muted)}.footer{padding:8px;text-align:center;color:#71839b;font-size:10px;border-top:1px solid var(--line)}
+.settings{padding:16px;overflow:auto;flex:1}.setting-card{background:var(--panel2);border:1px solid var(--line);padding:13px;border-radius:13px;margin-bottom:11px}.setting-card h3{margin:0 0 6px;font-size:15px}.setting-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}.action{border:1px solid var(--line);background:#0d1727;color:var(--text);border-radius:10px;padding:9px 12px;margin:8px 7px 0 0;cursor:pointer}.action.danger{border-color:#7a3838;color:#ffb4b4}
+@media(min-width:621px){body{padding:12px}.app{height:calc(100dvh - 24px);border-radius:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top" id="homeHeader">
+ <div class="brand"><h1>💬 Pocket Chats</h1><small>Offline world</small></div>
+ <div class="tabs" role="tablist" aria-label="Conversation filters">
+  <button type="button" class="tab active" role="tab" aria-selected="true" data-filter="all">All</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-filter="people">People</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-filter="groups">Groups</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-filter="settings">Settings</button>
+ </div>
+ <input class="search" id="search" placeholder="Search names or messages…" autocomplete="off" aria-label="Search conversations and messages">
+</header>
+<div class="toast" id="statusToast" role="status" aria-live="polite"></div>
+<main class="list" id="list"></main>
+<section class="settings" id="settings" style="display:none">
+ <div class="setting-card"><h3>🔒 Privacy comes first</h3><p>Messages are processed in this browser only. This game has no online AI connection and does not send conversations to external servers or other characters. A basic local detector warns about likely passwords, emails, phone numbers, and street addresses, but offline pattern matching cannot guarantee privacy—never enter real secrets.</p></div>
+ <div class="setting-card"><h3>🧠 Character memories</h3><p>Each character's reply engine only receives that single conversation's scoped messages. Private chats are never copied into another character's memory or group chat. Memories stay on this device.</p></div>
+ <div class="setting-card"><h3>💾 Local save</h3><p>Chats, character moods, and unread counts are saved in this browser's local storage. Anyone with access to this device or browser profile may be able to view them.</p><button type="button" class="action" id="exportBtn">Export chat backup</button><button type="button" class="action danger" id="clearBtn">Clear all game data</button><div class="confirm-row" id="clearConfirm" style="display:none"><button type="button" class="action danger" id="confirmClearBtn">Confirm delete</button><button type="button" class="action" id="cancelClearBtn">Cancel</button></div></div>
+ <div class="setting-card"><h3>About this build</h3><p>Version 4 stability release. The response engine is rule-based local JavaScript, not a full language model, so replies can still be imperfect.</p></div>
+</section>
+<section class="chat" id="chat">
+ <div class="chathead"><button type="button" class="back" id="back" aria-label="Back to conversations">‹</button><div class="avatar" id="chatAvatar">👩</div><div class="chatwho"><strong id="chatName">Mom</strong><span class="status" id="chatStatus">Conversation</span></div><span class="mood" id="mood">Mood: calm</span></div>
+ <div class="notice" id="privacyNotice" role="alert">Privacy check: this message may contain personal information and was not sent or saved. Remove real private details and try again.</div>
+ <div class="messages" id="messages" aria-live="polite"></div><div class="typing" id="typing" aria-live="polite">typing…</div>
+ <form class="composer" id="composer"><input id="messageInput" placeholder="Message…" maxlength="1000" autocomplete="off" aria-label="Type a message"><button class="send" type="submit" aria-label="Send message">➤</button></form>
+</section>
+<div class="footer">Pocket Chats V4 · Fictional characters · Offline prototype</div>
+</div>
+<script>
+const contacts=[
+{id:"mom",name:"Mom",emoji:"👩",type:"people",role:"warm, caring and practical",hello:"Hey! How was your day?",mood:"calm"},
+{id:"dad",name:"Dad",emoji:"👨",type:"people",role:"good-humoured, direct and encouraging",hello:"Hey! What are you up to?",mood:"calm"},
+{id:"fam",name:"Family Group",emoji:"👨‍👩‍👧‍👦",type:"groups",role:"a lively family group",hello:"Anyone know what we're doing this weekend?",mood:"chatty"},
+{id:"friends",name:"Friends Group",emoji:"🧑‍🤝‍🧑",type:"groups",role:"a playful group of friends",hello:"Who's online? Anyone up for a game?",mood:"excited"},
+{id:"older",name:"Older Brother",emoji:"🧑",type:"people",role:"teasing, competitive and sometimes helpful",hello:"Yo. What do you want?",mood:"playful"},
+{id:"younger",name:"Younger Brother",emoji:"👦",type:"people",role:"energetic, curious and easily excited",hello:"Hiiii! Wanna play something?",mood:"excited"},
+{id:"teacher",name:"Teacher",emoji:"👩‍🏫",type:"people",role:"patient, polite and firm about schoolwork",hello:"Good afternoon. How can I help?",mood:"calm"},
+{id:"cousins",name:"Cousins Group",emoji:"🎉",type:"groups",role:"a lively cousins group who love games and jokes",hello:"What is everyone doing during the holidays?",mood:"chatty"}
+];
+const KEY="pocketChats_v4_data";
+let data=loadData(),activeId=null,filter="all";
+const pendingTimers=new Map();
+
+function loadData(){
+ try{
+  const parsed=JSON.parse(localStorage.getItem(KEY))||{};
+  return {chats:parsed.chats||{},moods:parsed.moods||{},unread:parsed.unread||{}};
+ }catch{
+  return {chats:{},moods:{},unread:{}};
+ }
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data))}
+ catch{showToast("Could not save. Browser storage may be full or disabled.")}
+}
+function showToast(msg){
+ const el=document.getElementById("statusToast");
+ el.textContent=msg;el.style.display="block";
+ clearTimeout(showToast._t);
+ showToast._t=setTimeout(()=>{el.style.display="none"},3200);
+}
+function getMessages(id){return Array.isArray(data.chats[id])?data.chats[id]:[]}
+function ensureMessages(id){if(!Array.isArray(data.chats[id]))data.chats[id]=[];return data.chats[id]}
+function unreadCount(id){return Number(data.unread[id])||0}
+function setUnread(id,count){data.unread[id]=Math.max(0,Number(count)||0);save()}
+function now(){return new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function contact(id){return contacts.find(c=>c.id===id)||null}
+function lastText(c){const a=getMessages(c.id);return a.length?a[a.length-1].text:c.hello}
+function setMood(id,m){data.moods[id]=m;save()}
+function mood(id){const c=contact(id);return data.moods[id]||(c?c.mood:"calm")}
+function hidePrivacyNotice(){document.getElementById("privacyNotice").style.display="none"}
+function syncTypingIndicator(){
+ const el=document.getElementById("typing");
+ const isTyping=Boolean(activeId&&pendingTimers.has(activeId));
+ el.style.display=isTyping?"block":"none";
+ el.textContent=isTyping?`${contact(activeId)?.name||"Contact"} is typing…`:"typing…";
+}
+
+function matchesSearch(c,q){
+ if(!q)return true;
+ if(`${c.name} ${c.role} ${lastText(c)}`.toLowerCase().includes(q))return true;
+ return getMessages(c.id).some(m=>String(m.text||"").toLowerCase().includes(q));
+}
+
+function renderList(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const list=document.getElementById("list");
+ list.innerHTML="";
+ const visible=contacts.filter(c=>(filter==="all"||c.type===filter)&&matchesSearch(c,q));
+ if(!visible.length){list.innerHTML='<div class="empty">No conversations found.</div>';return}
+ for(const [label,type] of [["People","people"],["Groups","groups"]]){
+  const arr=visible.filter(c=>c.type===type);
+  if(!arr.length)continue;
+  const h=document.createElement("div");h.className="section";h.textContent=label;list.appendChild(h);
+  arr.forEach(c=>{
+   const b=document.createElement("button");b.type="button";b.className="contact";
+   const a=getMessages(c.id),last=a[a.length-1],unread=unreadCount(c.id);
+   b.innerHTML=`<div class="avatar">${c.emoji}</div><div class="info"><div class="name">${esc(c.name)}</div><div class="preview">${esc(last?last.text:c.hello)}</div></div><div class="meta-col"><span class="time">${esc(last?last.time:"")}</span>${unread?`<span class="badge" aria-label="${unread} unread">${unread}</span>`:""}</div>`;
+   b.onclick=()=>openChat(c.id);list.appendChild(b);
+  });
+ }
+}
+
+function setFilter(nextFilter){
+ filter=nextFilter;
+ document.querySelectorAll(".tab").forEach(x=>{
+  const active=x.dataset.filter===filter;
+  x.classList.toggle("active",active);
+  x.setAttribute("aria-selected",String(active));
+ });
+ const isSettings=filter==="settings";
+ document.getElementById("search").style.display=isSettings?"none":"block";
+ document.getElementById("list").style.display=isSettings?"none":"block";
+ document.getElementById("settings").style.display=isSettings?"block":"none";
+ if(!isSettings)renderList();
+}
+
+function openChat(id){
+ const c=contact(id);if(!c)return;
+ activeId=id;
+ hidePrivacyNotice();
+ if(unreadCount(id)>0)setUnread(id,0);
+ document.getElementById("homeHeader").style.display="none";
+ document.getElementById("list").style.display="none";
+ document.getElementById("settings").style.display="none";
+ document.getElementById("chat").style.display="flex";
+ document.getElementById("chatAvatar").textContent=c.emoji;
+ document.getElementById("chatName").textContent=c.name;
+ document.getElementById("chatStatus").textContent=c.type==="groups"?"Group conversation":c.role;
+ renderMessages();
+ syncTypingIndicator();
+ document.getElementById("messageInput").focus();
+}
+
+function backHome(){
+ activeId=null;
+ hidePrivacyNotice();
+ document.getElementById("chat").style.display="none";
+ document.getElementById("homeHeader").style.display="block";
+ document.getElementById("settings").style.display="none";
+ document.getElementById("list").style.display="block";
+ setFilter(filter==="settings"?"all":filter);
+}
+
+function renderMessages(){
+ if(!activeId)return;
+ const box=document.getElementById("messages");
+ box.innerHTML='<div class="day">Conversation history</div>';
+ const a=getMessages(activeId);
+ if(!a.length){
+  const p=document.createElement("div");p.className="empty";
+  p.textContent="This is the beginning of your conversation. Say hello!";
+  box.appendChild(p);
+ }
+ a.forEach(m=>{
+  const el=document.createElement("div");
+  el.className="bubble "+(m.from==="me"?"me":"them");
+  el.innerHTML=`${esc(m.text)}<span class="meta">${esc(m.time||"")}${m.from==="me"?" · Sent":""}</span>`;
+  box.appendChild(el);
+ });
+ box.scrollTop=box.scrollHeight;
+ document.getElementById("mood").textContent="Mood: "+mood(activeId);
+}
+
+function addMessage(id,from,text){
+ ensureMessages(id).push({from,text,time:now()});
+ if(from==="them"&&activeId!==id){data.unread[id]=unreadCount(id)+1}
+ save();
+ if(activeId===id)renderMessages();
+ else renderList();
+}
+
+function looksPrivate(s){
+ const patterns=[
+  /\b(password|passcode|pin)\s*(is|:|=)\s*\S+/i,
+  /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+  /\b(?:\+?\d[\d\s().-]{7,}\d)\b/,
+  /\b\d{1,5}\s+[A-Za-z0-9.'-]+\s+(street|st|road|rd|lane|avenue|ave|drive|dr|blvd|boulevard|ct|court|pl|place|way|terrace)\b/i,
+  /\b(my address is|i live at|my phone number is|my password is|ssn|social security)\b/i
+ ];
+ return patterns.some(p=>p.test(s));
+}
+
+// Strict per-chat isolation: receives only the active contact's own scoped message slice.
+function offlineReply(id,text,scopedHistory){
+ const t=text.toLowerCase(),c=contact(id);
+ if(!c)return {text:"Okay.",mood:"calm"};
+ const isGroup=c.type==="groups";
+ const recentCount=Array.isArray(scopedHistory)?scopedHistory.length:0;
+
+ // 1. Greetings, goodbyes, and apologies first (so "Hey, I'm tired" stays a greeting/emotion)
+ if(/\b(bye|goodbye|see ya|cya|goodnight|good night)\b/.test(t)){
+  return {text:id==="teacher"?"Take care and see you next class.":"Catch you later! Talk soon.",mood:"calm"};
+ }
+ if(/\b(sorry|apologize|my fault)\b/.test(t)){
+  return {text:id==="teacher"?"Thank you for saying that. Let's focus on what we can do next.":"It's okay. Thanks for saying that. Let's move on.",mood:"calm"};
+ }
+ if(/\b(hi|hello|hey|hiya)\b/.test(t)){
+  if(/\b(tired|sleepy|exhausted|drained|worn out)\b/.test(t)){
+   return {text:id==="mom"?"Hey! Sounds like you need some rest—have you had water or a break?":"Hey! Rough day? Go take it easy for a bit.",mood:"concerned"};
+  }
+  return {text:id==="teacher"?"Hello! How are you today?":"Heyyy! What's happening?",mood:"friendly"};
+ }
+
+ // 2. Everyday emotions & states
+ if(/\b(tired|sleepy|exhausted|drained|bored)\b/.test(t)){
+  return {text:id==="mom"?"You sound worn out. Want to rest for a bit?":"Long day? Even a short break helps.",mood:"concerned"};
+ }
+ if(/\b(angry|annoyed|upset|mad)\b/.test(t)){
+  return {text:"Oh. You sound upset. Do you want to tell me what happened?",mood:"concerned"};
+ }
+ if(/\b(how are you|how's it going)\b/.test(t)){
+  return {text:id==="mom"?"I'm doing well, thank you! Have you eaten?":id==="dad"?"All good here. How about you?":"Doing pretty well! What's new with you?",mood:"friendly"};
+ }
+
+ // 3. Specific topics
+ if(/\b(dish|dishes|wash up|clean up|chores)\b/.test(t)){
+  if(/\b(dishwasher|if there is|if so|machine)\b/.test(t))return {text:id==="dad"?"A dishwasher? 😂 Since when did we get one? Are you trying to be clever?":id==="mom"?"A dishwasher would be lovely! But you know we don't have one. Nice try!":"A dishwasher?! 😂 That's a very convenient suggestion.",mood:"surprised"};
+  return {text:id==="mom"?"Please do them properly, okay? I don't want to ask twice.":"Just get them done properly first, then you can relax.",mood:"firm"};
+ }
+ if(/\b(gaming|game|gamer|minecraft|roblox|fortnite|jurassic|dinosaur|playstation|xbox)\b/.test(t)){
+  if(id==="older"||id==="friends"||id==="cousins"||id==="fam")return {text:["Oh, now THAT is a topic I can talk about. Which game?","You think you're better than me? Prove it 😂","I'm in. But don't blame me when I win.","Wait, are we actually starting a tournament?"][Math.floor(Math.random()*4)],mood:"excited"};
+  if(id==="younger")return {text:"YESSS! Can I play too? What game are we playing?",mood:"excited"};
+  if(id==="mom"||id==="dad")return {text:"Gaming again? 😂 What are you playing this time?",mood:"playful"};
+  return {text:"That sounds interesting. Have you finished your other responsibilities first?",mood:"curious"};
+ }
+ if(/\b(school|homework|exam|test|lesson|teacher)\b/.test(t)){
+  return {text:id==="teacher"?"What part would you like help with? Let's take it one step at a time.":"How did it go? Was it difficult, or was there something interesting today?",mood:"curious"};
+ }
+ if(/\b(food|eat|hungry|dinner|lunch|breakfast)\b/.test(t)){
+  return {text:"Now you're making me think about food. What are you in the mood for?",mood:"chatty"};
+ }
+ if(/\b(joke|kidding|just joking|lol|lmao|😂)\b/.test(t)){
+  return {text:["Haha, okay, you got me. 😂","I can't tell when you're serious sometimes!","Very funny. What do you actually mean?"][Math.floor(Math.random()*3)],mood:"playful"};
+ }
+
+ // 4. Fictional / identity claims (after greetings & emotions)
+ if(/\b(my real|wrong family|different family|another country|not my family)\b/.test(t)||(/\b(i am|i'm)\b/.test(t)&&/\b(robot|alien|from mars|secret agent|king|queen|millionaire)\b/.test(t))){
+  if(/\b(robot|alien|from mars|secret agent|king|queen|millionaire)\b/.test(t))return {text:"Wait... are you serious, or are you trying to see if I'll believe anything? That doesn't sound right at all. 😂",mood:"confused"};
+  return {text:id==="mom"?"What? That doesn't sound right. I think you're mixing things up or pulling my leg. What makes you say that?":id==="dad"?"Hold on. That's not how I remember things. Are you joking with me?":"Wait, what? That doesn't match what I know about you. Explain that one!",mood:"confused"};
+ }
+
+ if(/\?/.test(t))return {text:id==="teacher"?"That's a good question. What have you considered so far?":"Hmm, good question. What do YOU think?",mood:"thoughtful"};
+ if(t.length<12)return {text:["Really? Tell me more.","Oh? What happened next?","Haha, go on...",recentCount>4?"Still thinking about that?":"I see. And then?"][Math.floor(Math.random()*4)],mood:"curious"};
+ if(isGroup)return {text:["Wait, everyone needs to hear this 😂","What's everyone else thinking?","I have a different opinion, actually.","Can we get some context first?"][Math.floor(Math.random()*4)],mood:"chatty"};
+ return {text:id==="mom"?"Hmm, tell me a little more. I want to understand.":id==="dad"?"Interesting. What's the story behind that?":id==="older"?"Okay... and what am I supposed to say to that? 😂":id==="younger"?"Really?! Tell me more!":id==="teacher"?"Could you explain a little more clearly?":"No way. What happened next?",mood:"curious"};
+}
+
+function scheduleReply(id,text){
+ if(pendingTimers.has(id))clearTimeout(pendingTimers.get(id));
+ const scopedHistory=getMessages(id).slice(-12).map(m=>({from:m.from,text:m.text}));
+ syncTypingIndicator();
+ const timer=setTimeout(()=>{
+  pendingTimers.delete(id);
+  const r=offlineReply(id,text,scopedHistory);
+  setMood(id,r.mood);
+  addMessage(id,"them",r.text);
+  syncTypingIndicator();
+ },650+Math.random()*850);
+ pendingTimers.set(id,timer);
+ syncTypingIndicator();
+}
+
+document.getElementById("composer").addEventListener("submit",e=>{
+ e.preventDefault();
+ const input=document.getElementById("messageInput"),text=input.value.trim();
+ if(!text||!activeId)return;
+ if(looksPrivate(text)){
+  document.getElementById("privacyNotice").style.display="block";
+  input.value="";
+  return;
+ }
+ hidePrivacyNotice();
+ const id=activeId;
+ addMessage(id,"me",text);
+ input.value="";
+ scheduleReply(id,text);
+});
+
+document.getElementById("back").onclick=backHome;
+document.getElementById("search").addEventListener("input",renderList);
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setFilter(b.dataset.filter)));
+
+document.getElementById("exportBtn").onclick=()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="pocket-chats-backup.json";
+ document.body.appendChild(a);a.click();a.remove();
+ URL.revokeObjectURL(url);
+ showToast("Backup exported.");
+};
+
+document.getElementById("clearBtn").onclick=()=>{
+ document.getElementById("clearConfirm").style.display="flex";
+};
+document.getElementById("cancelClearBtn").onclick=()=>{
+ document.getElementById("clearConfirm").style.display="none";
+};
+document.getElementById("confirmClearBtn").onclick=()=>{
+ for(const t of pendingTimers.values())clearTimeout(t);
+ pendingTimers.clear();
+ data={chats:{},moods:{},unread:{}};
+ save();
+ document.getElementById("clearConfirm").style.display="none";
+ showToast("Game data cleared.");
+ renderList();
+ syncTypingIndicator();
+};
+
+const occasionalLines={
+ mom:["Remember to take a little break, okay?","Have you had something to eat?"],
+ dad:["Found anything interesting to do today?","What's the latest news?"],
+ fam:["Anyone have an idea for the weekend?","Family question: what should we watch together?"],
+ friends:["Anyone up for a game later?","I just remembered something funny 😂"],
+ older:["You still owe me a rematch.","Have you tried that game I mentioned?"],
+ younger:["Are you there? I have an idea!","Can we play something later?"],
+ cousins:["Who's joining the next game night?","Someone share a funny story!"]
+};
+
+function occasionalMessage(){
+ if(activeId)return;
+ const candidates=contacts.filter(c=>c.id!=="teacher"&&occasionalLines[c.id]);
+ const c=candidates[Math.floor(Math.random()*candidates.length)];
+ if(Math.random()<.48){
+  const pool=occasionalLines[c.id];
+  addMessage(c.id,"them",pool[Math.floor(Math.random()*pool.length)]);
+ }
+}
+setInterval(occasionalMessage,90000);
+renderList();
+</script>
+</body>
+</html>
